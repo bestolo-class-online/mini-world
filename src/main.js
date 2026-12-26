@@ -174,11 +174,18 @@ const ui = createUI({
     const pose = getDefaultCameraPose();
     startCamTween(pose.pos, pose.target, 0.9);
   },
-  onEnterHouse(house) {
+  onEnterHouse(house, { inIframe = false } = {}) {
     const url = houseUrl(house);
     if (!url || isTransitioning) return;
     const entry = buildings.findByLotId(house.lotId);
     if (!entry) return;
+
+    if (inIframe) {
+      // <a target="_blank"> opens the new tab natively; just play door open/close
+      doors.open(house.lotId);
+      setTimeout(() => doors.close(house.lotId), 1500);
+      return;
+    }
 
     isTransitioning = true;
     controls.enabled = false;

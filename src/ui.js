@@ -139,6 +139,8 @@ export function createUI({
       font-weight: 700;
       cursor: pointer;
       display: none;
+      text-align: center;
+      text-decoration: none;
     }
     .mw-card-enter.visible {
       display: block;
@@ -429,7 +431,7 @@ export function createUI({
       <span id="mw-card-owner"></span>
     </div>
     <p class="mw-card-desc" id="mw-card-desc"></p>
-    <button type="button" class="mw-card-enter" id="mw-card-enter">進入</button>
+    <a class="mw-card-enter" id="mw-card-enter" target="_blank" rel="noopener noreferrer">進入</a>
   `;
   document.body.appendChild(card);
 
@@ -616,8 +618,14 @@ export function createUI({
     elOwner.textContent = def.owner ? `屋主：${def.owner}` : '';
     elDesc.textContent = def.desc || '';
 
-    const canEnter = def.status === 'open' && Boolean(houseUrl(def));
+    const url = houseUrl(def);
+    const canEnter = def.status === 'open' && Boolean(url);
     elEnter.classList.toggle('visible', canEnter);
+    if (canEnter) {
+      elEnter.href = url;
+    } else {
+      elEnter.removeAttribute('href');
+    }
     card.classList.add('open');
     menu.classList.remove('open');
     gearWrap.classList.add('hidden');
@@ -639,8 +647,15 @@ export function createUI({
   }
 
   elClose.addEventListener('click', hideCard);
-  elEnter.addEventListener('click', () => {
-    if (currentHouse) onEnterHouse(currentHouse);
+  elEnter.addEventListener('click', (e) => {
+    if (!currentHouse) return;
+    if (window.self !== window.top) {
+      // Inside Google Sites iframe: let <a target="_blank"> open synchronously!
+      onEnterHouse(currentHouse, { inIframe: true });
+      return;
+    }
+    e.preventDefault();
+    onEnterHouse(currentHouse, { inIframe: false });
   });
 
   window.addEventListener('keydown', (e) => {
