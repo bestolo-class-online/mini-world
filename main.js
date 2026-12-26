@@ -198,7 +198,12 @@ const ui = createUI({
 
     setTimeout(() => ui.setFade(true), 320);
     startCamTween(insidePos, insideTarget, 0.85, () => {
-      window.location.href = url;
+      if (window.self !== window.top) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        setTimeout(() => handleReturnFromHouse(), 350);
+      } else {
+        window.location.href = url;
+      }
     });
   },
 });
