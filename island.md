@@ -17,10 +17,15 @@
 
 - **slot 2（島主小屋）**：慢煮茶屋（`Slow Brew Tea House`）
   - **外觀**：陶壺小屋
-  - **狀態**：`building`（第 3 階段蓋好後，因目前無網址將轉為 `soon` 即將開放）
-  - **介紹**：茶壺裡正慢慢熬著熱茶與靈感，屋內的點心和作品也還在準備中。
-  - **網址**：（留空）
-- **slot 0、1、3、4**：空地（`Vacant Lot`），狀態 `vacant`
+  - **狀態**：`open`（營業中）
+  - **介紹**：茶壺裡正慢慢熬著熱茶與靈感，屋內的點心和作品靠你的創意來產出。
+  - **網址**：`https://sites.google.com/st.tc.edu.tw/digital-learning-aids/%E5%AD%B8%E7%BF%92%E8%B3%87%E6%BA%90/%E7%AB%B6%E8%B3%BD%E4%BD%9C%E5%93%81%E4%B8%8A%E5%82%B3%E5%8F%8A%E8%A9%95%E5%AF%A9?authuser=0`
+- **slot 0**：校園教室配置及報修屋（`Campus Map & Repair House`）
+  - **外觀**：木工維修小屋（屋主：小狸師傅）
+  - **狀態**：`open`（營業中）
+  - **介紹**：認識學校教室位置及關心學校公物
+  - **網址**：`https://sites.google.com/st.tc.edu.tw/hsesaffairs/%E6%A0%A1%E5%9C%92%E6%95%99%E5%AE%A4%E9%85%8D%E7%BD%AE%E7%B3%BB%E7%B5%B1?authuser=0`
+- **slot 1、3、4**：空地（`Vacant Lot`），狀態 `vacant`
   - **預設介紹**：這塊地還沒有人住，等一位新鄰居搬來。
 - **固定設施（樹洞）**：不佔屋地，狀態 `soon`
   - **預設介紹**：這是一棵神祕的大樹，不過現在還看不出裡面有什麼。

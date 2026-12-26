@@ -101,3 +101,11 @@
 
 ### 待解決問題
 - 無。
+
+## 蓋好之後擴充：慢煮茶屋上線 ＋ 新增「校園教室配置及報修屋」與新鄰居「小狸師傅」
+
+### 已完成功能
+- 更新 [houses.js](src/houses.js)：將「慢煮茶屋」補上正式網址並切換為 `open` 狀態；於 slot 0 新增「校園教室配置及報修屋」（`open`）。
+- 更新 [buildings.js](src/world/buildings.js)：新增 `workshop`（木工維修小屋）外觀，含雙斜屋頂、珊瑚紅工具箱、靠牆小木梯與防開門穿模的門框結構。
+- 更新 [critter.js](src/characters/critter.js) 與 [characters/index.js](src/characters/index.js)：於 `SPECIES` 新增 `fox` 造型，並加入新居民「小狸師傅」。
+- 更新 [behaviors.js](src/characters/behaviors.js)、[residents.js](src/characters/residents.js) 與 [main.js](src/main.js)：啟用雙人互動的 `visit`（拜訪鄰居家門口）與 `chat`（面對面輪流冒對話泡泡聊天）。
