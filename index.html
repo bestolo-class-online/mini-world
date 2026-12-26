@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>__SITE_TITLE__</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: __PALETTE_BG__;
+        color: __PALETTE_INK__;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      }
+      #app {
+        width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: __PALETTE_BG__;
+        color: __PALETTE_INK__;
+        transition: opacity 0.55s ease;
+      }
+      #loader.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loader-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: __PALETTE_GRASS__;
+        border: 3px solid __PALETTE_ACCENT__;
+        animation: loader-bob 1.2s ease-in-out infinite;
+      }
+      .loader-title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .loader-sub {
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        opacity: 0.65;
+      }
+      .loader-msg {
+        margin-top: 6px;
+        font-size: 13px;
+        opacity: 0.7;
+        text-align: center;
+        padding: 0 24px;
+      }
+      @keyframes loader-bob {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loader">
+      <div class="loader-badge" aria-hidden="true"></div>
+      <div class="loader-title">__SITE_TITLE__</div>
+      <div class="loader-sub">__SITE_SUBTITLE__</div>
+      <div class="loader-msg" id="loader-msg">正在搭建小島⋯</div>
+    </div>
+    <div id="app"></div>
+    <script type="module" src="/src/boot.js"></script>
+  </body>
+</html>
