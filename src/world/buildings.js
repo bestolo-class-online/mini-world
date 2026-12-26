@@ -299,8 +299,175 @@ function buildTeapotHouse(def, lot, doors) {
   };
 }
 
+function buildWorkshopHouse(def, lot, doors) {
+  const g = new THREE.Group();
+  const windowMeshes = [];
+
+  // Stone foundation sunk 0.15 into ground
+  const base = new THREE.Mesh(rbox(3.2, 0.36, 2.6, 0.08), mat(PALETTE.stone));
+  base.position.set(0, 0.02, -0.05);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  // Warm wooden cabin body (front face at z = 1.05, safely behind doorGlow 1.16 & door 1.24)
+  const wall = new THREE.Mesh(rbox(2.75, 1.85, 2.1, 0.06), mat(PALETTE.wood));
+  wall.position.set(0, 1.08, 0.0);
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  g.add(wall);
+
+  // Corner timber posts
+  for (const sx of [-1.32, 1.32]) {
+    for (const sz of [-0.98, 0.98]) {
+      const post = new THREE.Mesh(rbox(0.18, 1.9, 0.18, 0.03), mat(PALETTE.woodDeep));
+      post.position.set(sx, 1.08, sz);
+      post.castShadow = true;
+      g.add(post);
+    }
+  }
+
+  // Gabled pitched roof (two sloped panels + ridge beam)
+  const roofCol = PALETTE.earthDeep;
+  for (const side of [-1, 1]) {
+    const panel = new THREE.Mesh(rbox(1.88, 0.16, 2.55, 0.04), mat(roofCol));
+    panel.position.set(side * 0.82, 2.42, 0.0);
+    panel.rotation.z = -side * 0.56;
+    panel.castShadow = true;
+    panel.receiveShadow = true;
+    g.add(panel);
+  }
+  const gable = new THREE.Mesh(
+    new THREE.ConeGeometry(1.42, 1.05, 4),
+    mat(PALETTE.cream)
+  );
+  gable.rotation.y = Math.PI / 4;
+  gable.scale.set(1.36, 0.95, 1.05);
+  gable.position.set(0, 2.42, 0.0);
+  gable.castShadow = true;
+  g.add(gable);
+
+  const ridge = new THREE.Mesh(rbox(0.22, 0.18, 2.62, 0.04), mat(PALETTE.woodDeep));
+  ridge.position.set(0, 2.94, 0.0);
+  ridge.castShadow = true;
+  g.add(ridge);
+
+  // Front doorway (+z): frame, interior glow (z = 1.14), door pivot (z = 1.24)
+  for (const sx of [-0.5, 0.5]) {
+    const jamb = new THREE.Mesh(rbox(0.16, 1.38, 0.24, 0.03), mat(PALETTE.cream));
+    jamb.position.set(sx, 0.84, 1.16);
+    jamb.castShadow = true;
+    g.add(jamb);
+  }
+  const lintel = new THREE.Mesh(rbox(1.22, 0.18, 0.28, 0.04), mat(PALETTE.cream));
+  lintel.position.set(0, 1.56, 1.18);
+  lintel.castShadow = true;
+  g.add(lintel);
+
+  const doorGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.84, 1.32),
+    new THREE.MeshBasicMaterial({ color: '#ffe3ad' })
+  );
+  doorGlow.position.set(0, 0.82, 1.14);
+  g.add(doorGlow);
+
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(-0.42, 0.16, 1.24);
+  const doorMesh = new THREE.Mesh(rbox(0.84, 1.32, 0.07, 0.02), mat(PALETTE.woodDark));
+  doorMesh.position.set(0.42, 0.66, 0);
+  doorMesh.castShadow = true;
+  doorPivot.add(doorMesh);
+
+  const doorWin = new THREE.Mesh(
+    rbox(0.32, 0.32, 0.03, 0.02),
+    mat(PALETTE.cream, { roughness: 0.4 })
+  );
+  doorWin.position.set(0.42, 0.96, 0.045);
+  doorPivot.add(doorWin);
+
+  const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 10, 8),
+    mat('#f2c96d', { roughness: 0.35 })
+  );
+  knob.position.set(0.72, 0.64, 0.055);
+  doorPivot.add(knob);
+  g.add(doorPivot);
+  doors.register(def.lotId, doorPivot, -1.42);
+
+  // Front doorstep
+  const step = new THREE.Mesh(rbox(1.26, 0.16, 0.64, 0.04), mat(PALETTE.stone));
+  step.position.set(0, 0.06, 1.48);
+  step.receiveShadow = true;
+  g.add(step);
+
+  // Side windows (glow at night)
+  for (const side of [-1, 1]) {
+    const wg = new THREE.Group();
+    wg.position.set(side * 1.4, 1.18, 0.0);
+    wg.rotation.y = (side * Math.PI) / 2;
+
+    const frame = new THREE.Mesh(rbox(0.72, 0.62, 0.08, 0.02), mat(PALETTE.woodDeep));
+    wg.add(frame);
+
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.56, 0.46),
+      new THREE.MeshPhysicalMaterial({
+        color: '#f2dfb8',
+        emissive: '#ffd285',
+        emissiveIntensity: 0.06,
+        roughness: 0.35,
+      })
+    );
+    glass.position.z = 0.045;
+    wg.add(glass);
+    windowMeshes.push(glass);
+
+    const barV = new THREE.Mesh(rbox(0.045, 0.48, 0.04, 0.01), mat(PALETTE.cream));
+    const barH = new THREE.Mesh(rbox(0.58, 0.045, 0.04, 0.01), mat(PALETTE.cream));
+    barV.position.z = 0.055;
+    barH.position.z = 0.055;
+    wg.add(barV, barH);
+    g.add(wg);
+  }
+
+  // Workshop props beside the house (>= 0.8 away from door path)
+  // 1. Coral toolbox on right front
+  const toolbox = new THREE.Mesh(rbox(0.52, 0.32, 0.3, 0.04), mat(PALETTE.accent));
+  toolbox.position.set(1.18, 0.32, 1.18);
+  toolbox.rotation.y = -0.25;
+  toolbox.castShadow = true;
+  g.add(toolbox);
+
+  const tbHandle = new THREE.Mesh(rbox(0.24, 0.08, 0.05, 0.02), mat(PALETTE.woodDeep));
+  tbHandle.position.set(1.18, 0.52, 1.18);
+  tbHandle.rotation.y = -0.25;
+  g.add(tbHandle);
+
+  // 2. Leaning wooden ladder on left front wall
+  const ladder = new THREE.Group();
+  ladder.position.set(-1.12, 0.16, 1.14);
+  ladder.rotation.x = -0.18;
+  for (const lx of [-0.18, 0.18]) {
+    const rail = new THREE.Mesh(rbox(0.06, 1.35, 0.06, 0.02), mat(PALETTE.woodDark));
+    rail.position.set(lx, 0.65, 0);
+    rail.castShadow = true;
+    ladder.add(rail);
+  }
+  for (let i = 0; i < 4; i++) {
+    const rung = new THREE.Mesh(rbox(0.38, 0.05, 0.05, 0.01), mat(PALETTE.wood));
+    rung.position.set(0, 0.25 + i * 0.28, 0);
+    ladder.add(rung);
+  }
+  g.add(ladder);
+
+  g.add(contactShadow(2.2, 0.25));
+
+  return { group: g, windowMeshes, update() {} };
+}
+
 export const BUILDERS = {
   teapot: buildTeapotHouse,
+  workshop: buildWorkshopHouse,
 };
 
 function buildVacantLot() {

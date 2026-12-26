@@ -6,7 +6,7 @@ import { pickWeightedBehavior, startBehavior } from './behaviors.js';
 import { contactShadow } from '../world/kit.js';
 import { LOTS, heightAt } from '../world/layout.js';
 
-export function spawnResidents({ scene, doors, buildings }) {
+export function spawnResidents({ scene, doors, buildings, onChatBubble }) {
   const list = [];
   const hitTargets = [];
 
@@ -37,8 +37,9 @@ export function spawnResidents({ scene, doors, buildings }) {
 
     const walker = createWalker({ holder, critter, speed: def.speed });
     let paused = false;
+    let chattingWith = null;
     let talkTimer = 0;
-    let idleTimer = 1.2;
+    let idleTimer = 1.0 + list.length * 0.6;
     let activeBehavior = null;
     let savedPosBeforeDoor = null;
 
@@ -48,8 +49,9 @@ export function spawnResidents({ scene, doors, buildings }) {
     };
 
     const runNext = (isNight = false) => {
+      const others = list.filter((r) => r.def.id !== def.id);
       const weights = isNight && def.nightWeights ? def.nightWeights : def.weights;
-      const type = pickWeightedBehavior(weights, true);
+      const type = pickWeightedBehavior(weights, true, others.length > 0);
       activeBehavior = startBehavior(type, {
         holder,
         walker,
@@ -57,6 +59,8 @@ export function spawnResidents({ scene, doors, buildings }) {
         def,
         doors,
         buildings,
+        others,
+        onChatBubble,
         onDone: scheduleNext,
       });
       if (activeBehavior.timer !== null) {
@@ -69,6 +73,24 @@ export function spawnResidents({ scene, doors, buildings }) {
       holder,
       critter,
       walker,
+      isAvailableForChat() {
+        return !paused && !chattingWith && talkTimer <= 0 && !critter.sitting && !critter.napping && holder.visible;
+      },
+      beginChatWith(otherHolder) {
+        if (activeBehavior) {
+          activeBehavior.cancel();
+          activeBehavior = null;
+        }
+        walker.stop();
+        chattingWith = otherHolder;
+        walker.faceToward(otherHolder.position.x, otherHolder.position.z, 1);
+      },
+      endChat() {
+        if (chattingWith) {
+          chattingWith = null;
+          scheduleNext(0.6);
+        }
+      },
       get bubbleWorldPos() {
         return new THREE.Vector3(
           holder.position.x,
@@ -81,6 +103,7 @@ export function spawnResidents({ scene, doors, buildings }) {
           activeBehavior.cancel();
           activeBehavior = null;
         }
+        chattingWith = null;
         walker.stop();
         critter.napping = false;
         talkTimer = 3.8;
@@ -116,6 +139,10 @@ export function spawnResidents({ scene, doors, buildings }) {
         critter.update(dt);
         if (paused) {
           walker.update(dt);
+          return;
+        }
+        if (chattingWith) {
+          walker.faceToward(chattingWith.position.x, chattingWith.position.z, dt);
           return;
         }
         if (talkTimer > 0) {

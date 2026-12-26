@@ -35,6 +35,16 @@ export const SPECIES = {
     tailType: 'pom',
     bubbleOffset: 0.32,
   },
+  fox: {
+    fur: '#de7c42',
+    innerEar: '#4a3224',
+    muzzleColor: '#fdf2e4',
+    noseColor: '#362318',
+    muzzleSize: [0.135, 0.1, 0.145],
+    muzzlePos: [0, -0.065, 0.33],
+    earType: 'cat',
+    tailType: 'fox',
+  },
 };
 
 function sdCapsule(px, py, pz, ax, ay, az, bx, by, bz, r) {
@@ -211,6 +221,16 @@ export function createCritter(def) {
     const tail = new THREE.Mesh(new THREE.TubeGeometry(tailCurve, 10, 0.045, 8, false), furMat);
     tail.castShadow = true;
     bodyRig.add(tail);
+  } else if (sp.tailType === 'fox') {
+    const foxTail = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 10), furMat);
+    foxTail.position.set(0, 0.44, -0.36);
+    foxTail.rotation.x = -1.05;
+    foxTail.castShadow = true;
+    bodyRig.add(foxTail);
+
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), mat(sp.muzzleColor));
+    tip.position.set(0, 0.51, -0.48);
+    bodyRig.add(tip);
   } else {
     const tail = new THREE.Mesh(
       new THREE.SphereGeometry(0.085, 10, 8),

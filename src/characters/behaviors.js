@@ -20,10 +20,11 @@ export function releaseBench(idx) {
   claimedBenches.delete(idx);
 }
 
-export function pickWeightedBehavior(weights, allowHome = true) {
+export function pickWeightedBehavior(weights, allowHome = true, hasNeighbors = false) {
   const entries = Object.entries(weights).filter(([k, w]) => {
     if (w <= 0) return false;
     if (k === 'home' && !allowHome) return false;
+    if ((k === 'visit' || k === 'chat') && !hasNeighbors) return false;
     return true;
   });
   const total = entries.reduce((sum, [, w]) => sum + w, 0);
@@ -36,7 +37,7 @@ export function pickWeightedBehavior(weights, allowHome = true) {
 }
 
 export function startBehavior(type, ctx) {
-  const { holder, walker, critter, def, doors, buildings, onDone } = ctx;
+  const { holder, walker, critter, def, doors, buildings, others = [], onChatBubble, onDone } = ctx;
   const startNode = nearestNode(holder.position.x, holder.position.z);
 
   const walkToNode = (nodeId, cb) => {
@@ -180,6 +181,62 @@ export function startBehavior(type, ctx) {
         holder.visible = true;
         walker.setManualY(null);
         doors.close(def.lotId);
+      },
+    };
+  }
+
+  if (type === 'visit' && others.length > 0) {
+    const partner = others[Math.floor(Math.random() * others.length)];
+    const targetLot = LOTS[partner.def.lotId];
+    if (!targetLot) return startBehavior('stroll', ctx);
+    walkToNode(`lot${partner.def.lotId}_front`, () => {
+      walker.faceToward(targetLot.x, targetLot.z, 1);
+      onDone(3.2);
+    });
+    return { timer: null, cancel() {} };
+  }
+
+  if (type === 'chat' && others.length > 0) {
+    const freeOthers = others.filter((o) => o.isAvailableForChat());
+    if (freeOthers.length === 0) return startBehavior('stroll', ctx);
+    const partner = freeOthers[Math.floor(Math.random() * freeOthers.length)];
+    let cancelled = false;
+    let chatTimer1 = null;
+    let chatTimer2 = null;
+
+    const partnerNode = nearestNode(partner.holder.position.x, partner.holder.position.z);
+    walkToNode(partnerNode, () => {
+      if (cancelled || !partner.isAvailableForChat()) {
+        onDone(0.5);
+        return;
+      }
+      partner.beginChatWith(holder);
+      walker.faceToward(partner.holder.position.x, partner.holder.position.z, 1);
+
+      const line1 = def.chatLines[Math.floor(Math.random() * def.chatLines.length)];
+      onChatBubble?.(holder, def.height, line1);
+
+      chatTimer1 = setTimeout(() => {
+        if (cancelled) return;
+        const pLines = partner.def.chatLines;
+        const line2 = pLines[Math.floor(Math.random() * pLines.length)];
+        onChatBubble?.(partner.holder, partner.def.height, line2);
+
+        chatTimer2 = setTimeout(() => {
+          if (cancelled) return;
+          partner.endChat();
+          onDone(0.8);
+        }, 3200);
+      }, 3000);
+    });
+
+    return {
+      timer: null,
+      cancel() {
+        cancelled = true;
+        clearTimeout(chatTimer1);
+        clearTimeout(chatTimer2);
+        partner.endChat();
       },
     };
   }

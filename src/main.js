@@ -100,8 +100,22 @@ const doors = createDoorManager((id, isOpen, pivot) => {
 });
 const buildings = createBuildings(scene, doors);
 const lighting = createLighting({ scene, hemi, sun, ocean, world, buildings });
-const residents = spawnResidents({ scene, doors, buildings });
-let activeBubbleResident = null;
+let activeBubbleTarget = null;
+const residents = spawnResidents({
+  scene,
+  doors,
+  buildings,
+  onChatBubble(holder, height, line) {
+    activeBubbleTarget = { holder, height };
+    const wp = new THREE.Vector3(
+      holder.position.x,
+      holder.position.y + height * 1.08,
+      holder.position.z
+    );
+    const sc = projectToScreen(wp);
+    ui.showBubble(line, sc.x, sc.y);
+  },
+});
 
 // Camera tween state
 let camTween = null;
@@ -298,7 +312,7 @@ function projectToScreen(worldPos) {
 function triggerResidentTalk(res) {
   sound.playPop('resident');
   const line = res.onClick(camera.position);
-  activeBubbleResident = res;
+  activeBubbleTarget = { holder: res.holder, height: res.def.height };
   const sc = projectToScreen(res.bubbleWorldPos);
   ui.showBubble(line, sc.x, sc.y);
 }
@@ -379,8 +393,13 @@ function animate() {
   buildings.update(t);
   residents.update(dt, lighting.isNight);
 
-  if (activeBubbleResident) {
-    const sc = projectToScreen(activeBubbleResident.bubbleWorldPos);
+  if (activeBubbleTarget) {
+    const wp = new THREE.Vector3(
+      activeBubbleTarget.holder.position.x,
+      activeBubbleTarget.holder.position.y + activeBubbleTarget.height * 1.08,
+      activeBubbleTarget.holder.position.z
+    );
+    const sc = projectToScreen(wp);
     ui.updateBubblePos(sc.x, sc.y);
   }
 
