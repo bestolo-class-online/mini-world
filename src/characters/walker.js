@@ -13,7 +13,7 @@ function isSteep(x, z) {
   return Math.hypot(gx, gz) / 0.7 > 0.35;
 }
 
-export function createWalker({ holder, critter, speed = 1.0 }) {
+export function createWalker({ holder, critter, speed = 1.0, getPeers = null }) {
   let waypoints = [];
   let onArrive = null;
   let manualY = null;
@@ -37,6 +37,26 @@ export function createWalker({ holder, critter, speed = 1.0 }) {
         }
       }
     }
+
+    if (getPeers) {
+      for (const peer of getPeers()) {
+        if (!peer.holder.visible || peer.holder === holder) continue;
+        const dx = x - peer.holder.position.x;
+        const dz = z - peer.holder.position.z;
+        const d = Math.hypot(dx, dz);
+        const minR = 0.85;
+        if (d > 0.001 && d < minR) {
+          const push = (minR - d) / minR;
+          const nx = x + (dx / d) * 0.35;
+          const nz = z + (dz / d) * 0.35;
+          if (!isSteep(nx, nz)) {
+            sx += (dx / d) * push * 1.35;
+            sz += (dz / d) * push * 1.35;
+          }
+        }
+      }
+    }
+
     const len = Math.hypot(sx, sz) || 1;
     return [sx / len, sz / len];
   }

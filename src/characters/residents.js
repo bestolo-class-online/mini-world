@@ -35,7 +35,12 @@ export function spawnResidents({ scene, doors, buildings, onChatBubble }) {
 
     scene.add(holder);
 
-    const walker = createWalker({ holder, critter, speed: def.speed });
+    const walker = createWalker({
+      holder,
+      critter,
+      speed: def.speed,
+      getPeers: () => list,
+    });
     let paused = false;
     let chattingWith = null;
     let talkTimer = 0;

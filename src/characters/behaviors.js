@@ -84,9 +84,9 @@ export function startBehavior(type, ctx) {
         holder.rotation.y = bench.rotY;
         critter.sitting = true;
         critter.napping = type === 'nap';
-        holder.position.x = bench.x + Math.sin(bench.rotY) * 0.04;
-        holder.position.z = bench.z + Math.cos(bench.rotY) * 0.04;
-        walker.setManualY(heightAt(bench.x, bench.z) + 0.47);
+        holder.position.x = bench.x + Math.sin(bench.rotY) * 0.09;
+        holder.position.z = bench.z + Math.cos(bench.rotY) * 0.09;
+        walker.setManualY(heightAt(bench.x, bench.z) + 0.50);
 
         setTimeout(() => {
           if (cancelled) return;
