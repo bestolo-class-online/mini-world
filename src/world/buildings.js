@@ -465,9 +465,152 @@ function buildWorkshopHouse(def, lot, doors) {
   return { group: g, windowMeshes, update() {} };
 }
 
+function buildLedgerHouse(def, lot, doors) {
+  const g = new THREE.Group();
+  const windowMeshes = [];
+
+  // Stone base sunk 0.15 into ground
+  const base = new THREE.Mesh(rbox(3.25, 0.36, 2.65, 0.08), mat(PALETTE.stone));
+  base.position.set(0, 0.02, -0.05);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  // Cream stucco body (front face at z = 1.05, safely behind doorGlow 1.14 & door 1.24)
+  const wall = new THREE.Mesh(rbox(2.8, 1.92, 2.1, 0.08), mat(PALETTE.cream));
+  wall.position.set(0, 1.12, 0.0);
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  g.add(wall);
+
+  // Sage-green hipped roof
+  const roof = new THREE.Mesh(
+    new THREE.ConeGeometry(2.15, 1.18, 4),
+    mat(PALETTE.pine)
+  );
+  roof.rotation.y = Math.PI / 4;
+  roof.scale.set(1.12, 0.9, 0.92);
+  roof.position.set(0, 2.58, 0.0);
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  g.add(roof);
+
+  // Roof eaves trim
+  const eaves = new THREE.Mesh(rbox(3.12, 0.14, 2.42, 0.04), mat(PALETTE.woodDark));
+  eaves.position.set(0, 2.08, 0.0);
+  eaves.castShadow = true;
+  g.add(eaves);
+
+  // Front doorway (+z) with sage-green awning
+  for (const sx of [-0.5, 0.5]) {
+    const jamb = new THREE.Mesh(rbox(0.16, 1.38, 0.24, 0.03), mat(PALETTE.stone));
+    jamb.position.set(sx, 0.84, 1.16);
+    jamb.castShadow = true;
+    g.add(jamb);
+  }
+
+  const awning = new THREE.Mesh(rbox(1.36, 0.18, 0.58, 0.06), mat(PALETTE.pineLight));
+  awning.position.set(0, 1.62, 1.34);
+  awning.rotation.x = 0.22;
+  awning.castShadow = true;
+  g.add(awning);
+
+  const doorGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.84, 1.32),
+    new THREE.MeshBasicMaterial({ color: '#ffe3ad' })
+  );
+  doorGlow.position.set(0, 0.82, 1.14);
+  g.add(doorGlow);
+
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(-0.42, 0.16, 1.24);
+  const doorMesh = new THREE.Mesh(rbox(0.84, 1.32, 0.07, 0.02), mat(PALETTE.woodDark));
+  doorMesh.position.set(0.42, 0.66, 0);
+  doorMesh.castShadow = true;
+  doorPivot.add(doorMesh);
+
+  const doorWin = new THREE.Mesh(
+    new THREE.CircleGeometry(0.14, 14),
+    mat(PALETTE.cream, { roughness: 0.4 })
+  );
+  doorWin.position.set(0.42, 0.94, 0.045);
+  doorPivot.add(doorWin);
+
+  const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 10, 8),
+    mat('#f2c96d', { roughness: 0.35 })
+  );
+  knob.position.set(0.72, 0.64, 0.055);
+  doorPivot.add(knob);
+  g.add(doorPivot);
+  doors.register(def.lotId, doorPivot, -1.42);
+
+  // Front doorstep
+  const step = new THREE.Mesh(rbox(1.26, 0.16, 0.64, 0.04), mat(PALETTE.stone));
+  step.position.set(0, 0.06, 1.48);
+  step.receiveShadow = true;
+  g.add(step);
+
+  // Side windows
+  for (const side of [-1, 1]) {
+    const wg = new THREE.Group();
+    wg.position.set(side * 1.42, 1.18, 0.0);
+    wg.rotation.y = (side * Math.PI) / 2;
+
+    const frame = new THREE.Mesh(rbox(0.74, 0.66, 0.08, 0.02), mat(PALETTE.woodDeep));
+    wg.add(frame);
+
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.58, 0.5),
+      new THREE.MeshPhysicalMaterial({
+        color: '#f2dfb8',
+        emissive: '#ffd285',
+        emissiveIntensity: 0.06,
+        roughness: 0.35,
+      })
+    );
+    glass.position.z = 0.045;
+    wg.add(glass);
+    windowMeshes.push(glass);
+    g.add(wg);
+  }
+
+  // Coral mailbox on left front & ledger notice board on right front (>= 0.8 from door path)
+  const post = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.06, 0.72, 8),
+    mat(PALETTE.woodDeep)
+  );
+  post.position.set(-1.18, 0.44, 1.24);
+  post.castShadow = true;
+  g.add(post);
+
+  const mailbox = new THREE.Mesh(rbox(0.32, 0.24, 0.38, 0.08), mat(PALETTE.accent));
+  mailbox.position.set(-1.18, 0.84, 1.24);
+  mailbox.castShadow = true;
+  g.add(mailbox);
+
+  const boardPost = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.05, 0.68, 8),
+    mat(PALETTE.woodDeep)
+  );
+  boardPost.position.set(1.18, 0.42, 1.24);
+  g.add(boardPost);
+
+  const board = new THREE.Mesh(rbox(0.56, 0.42, 0.08, 0.02), mat(PALETTE.wood));
+  board.position.set(1.18, 0.82, 1.24);
+  board.rotation.y = -0.25;
+  board.castShadow = true;
+  g.add(board);
+
+  g.add(contactShadow(2.25, 0.25));
+
+  return { group: g, windowMeshes, update() {} };
+}
+
 export const BUILDERS = {
   teapot: buildTeapotHouse,
   workshop: buildWorkshopHouse,
+  ledger: buildLedgerHouse,
 };
 
 function buildVacantLot() {

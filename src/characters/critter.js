@@ -45,6 +45,16 @@ export const SPECIES = {
     earType: 'cat',
     tailType: 'fox',
   },
+  owl: {
+    fur: '#8c7866',
+    innerEar: '#5c4b3d',
+    muzzleColor: '#f6ead8',
+    noseColor: '#e59a45',
+    muzzleSize: [0.14, 0.11, 0.1],
+    muzzlePos: [0, -0.04, 0.33],
+    earType: 'owl',
+    tailType: 'owl',
+  },
 };
 
 function sdCapsule(px, py, pz, ax, ay, az, bx, by, bz, r) {
@@ -231,6 +241,15 @@ export function createCritter(def) {
     const tip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), mat(sp.muzzleColor));
     tip.position.set(0, 0.51, -0.48);
     bodyRig.add(tip);
+  } else if (sp.tailType === 'owl') {
+    const fan = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.06, 0.22, 8),
+      mat(sp.innerEar)
+    );
+    fan.position.set(0, 0.38, -0.28);
+    fan.rotation.x = -1.1;
+    fan.castShadow = true;
+    bodyRig.add(fan);
   } else {
     const tail = new THREE.Mesh(
       new THREE.SphereGeometry(0.085, 10, 8),
@@ -271,6 +290,12 @@ export function createCritter(def) {
       ear.rotation.z = -side * 0.32;
       ear.castShadow = true;
       headGroup.add(ear);
+    } else if (sp.earType === 'owl') {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 6), mat(sp.innerEar));
+      tuft.position.set(side * 0.24, 0.31, 0.02);
+      tuft.rotation.z = -side * 0.55;
+      tuft.castShadow = true;
+      headGroup.add(tuft);
     } else {
       const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.28, 6, 10), furMat);
       ear.position.set(side * 0.14, 0.44, 0);
@@ -381,7 +406,16 @@ export function createCritter(def) {
       armRight.rotation.x = s * 0.45;
       bodyRig.rotation.z = Math.cos(state.phase) * 0.055;
       bodyRig.position.y = Math.abs(Math.sin(state.phase)) * 0.025;
-    } else {
+    } else if (sp.tailType === 'owl') {
+    const fan = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.14, 0.06, 0.22, 8),
+      mat(sp.innerEar)
+    );
+    fan.position.set(0, 0.38, -0.28);
+    fan.rotation.x = -1.1;
+    fan.castShadow = true;
+    bodyRig.add(fan);
+  } else {
       legLeft.rotation.x = lerp(legLeft.rotation.x, 0, Math.min(1, dt * 10));
       legRight.rotation.x = lerp(legRight.rotation.x, 0, Math.min(1, dt * 10));
       armLeft.rotation.x = lerp(armLeft.rotation.x, 0, Math.min(1, dt * 10));

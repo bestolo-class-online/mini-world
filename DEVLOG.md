@@ -109,3 +109,10 @@
 - 更新 [buildings.js](src/world/buildings.js)：新增 `workshop`（木工維修小屋）外觀，含雙斜屋頂、珊瑚紅工具箱、靠牆小木梯與防開門穿模的門框結構。
 - 更新 [critter.js](src/characters/critter.js) 與 [characters/index.js](src/characters/index.js)：於 `SPECIES` 新增 `fox` 造型，並加入新居民「小狸師傅」。
 - 更新 [behaviors.js](src/characters/behaviors.js)、[residents.js](src/characters/residents.js) 與 [main.js](src/main.js)：啟用雙人互動的 `visit`（拜訪鄰居家門口）與 `chat`（面對面輪流冒對話泡泡聊天）。
+
+## 蓋好之後擴充：新增「帳單數據中心」與新鄰居「小緊張管家」
+
+### 已完成功能
+- 更新 [houses.js](src/houses.js)：於 slot 1 新增「帳單數據中心」（`open`）。
+- 更新 [buildings.js](src/world/buildings.js)：新增 `ledger`（帳務小館）外觀，含奶油石牆、鼠尾草綠斜屋頂與遮雨棚、珊瑚紅信箱與帳務公告欄。
+- 更新 [critter.js](src/characters/critter.js) 與 [characters/index.js](src/characters/index.js)：新增 `owl`（小貓頭鷹）造型，並加入第 3 位居民「小緊張管家」（晚上精神特別好，夜間多在戶外散步與看燈塔）。

@@ -25,7 +25,12 @@
   - **狀態**：`open`（營業中）
   - **介紹**：認識學校教室位置及關心學校公物
   - **網址**：`https://sites.google.com/st.tc.edu.tw/hsesaffairs/%E6%A0%A1%E5%9C%92%E6%95%99%E5%AE%A4%E9%85%8D%E7%BD%AE%E7%B3%BB%E7%B5%B1?authuser=0`
-- **slot 1、3、4**：空地（`Vacant Lot`），狀態 `vacant`
+- **slot 1**：帳單數據中心（`Bill Data Hub`）
+  - **外觀**：帳務小館（屋主：小緊張管家）
+  - **狀態**：`open`（營業中）
+  - **介紹**：校園的日常生活費資訊。
+  - **網址**：`https://sites.google.com/st.tc.edu.tw/hsesaffairs/%E5%B8%B3%E5%96%AE%E6%95%B8%E6%93%9A%E5%88%86%E6%9E%90?authuser=0`
+- **slot 3、4**：空地（`Vacant Lot`），狀態 `vacant`
   - **預設介紹**：這塊地還沒有人住，等一位新鄰居搬來。
 - **固定設施（樹洞）**：不佔屋地，狀態 `soon`
   - **預設介紹**：這是一棵神祕的大樹，不過現在還看不出裡面有什麼。
