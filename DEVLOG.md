@@ -116,3 +116,10 @@
 - 更新 [houses.js](src/houses.js)：於 slot 1 新增「帳單數據中心」（`open`）。
 - 更新 [buildings.js](src/world/buildings.js)：新增 `ledger`（帳務小館）外觀，含奶油石牆、鼠尾草綠斜屋頂與遮雨棚、珊瑚紅信箱與帳務公告欄。
 - 更新 [critter.js](src/characters/critter.js) 與 [characters/index.js](src/characters/index.js)：新增 `owl`（小貓頭鷹）造型，並加入第 3 位居民「小緊張管家」（晚上精神特別好，夜間多在戶外散步與看燈塔）。
+
+## 蓋好之後擴充：新增「飲水機分布及濾心保養」與新鄰居「小企鵝管家」
+
+### 已完成功能
+- 更新 [houses.js](src/houses.js)：於 slot 4 新增「飲水機分布及濾心保養」（`open`）。
+- 更新 [buildings.js](src/world/buildings.js)：新增 `filter`（藍白濾心工坊）外觀，含深海藍屋頂、水滴頂飾、濾心圓筒與飲水壺。
+- 更新 [critter.js](src/characters/critter.js) 與 [characters/index.js](src/characters/index.js)：新增 `penguin`（小企鵝）造型，並加入第 4 位居民「小企鵝管家」（喜歡到海邊、碼頭與噴水池散步，並樂於拜訪鄰居）。

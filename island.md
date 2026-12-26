@@ -30,7 +30,12 @@
   - **狀態**：`open`（營業中）
   - **介紹**：校園的日常生活費資訊。
   - **網址**：`https://sites.google.com/st.tc.edu.tw/hsesaffairs/%E5%B8%B3%E5%96%AE%E6%95%B8%E6%93%9A%E5%88%86%E6%9E%90?authuser=0`
-- **slot 3、4**：空地（`Vacant Lot`），狀態 `vacant`
+- **slot 4**：飲水機分布及濾心保養（`Water Station & Filter Care`）
+  - **外觀**：藍白濾心工坊（屋主：小企鵝管家）
+  - **狀態**：`open`（營業中）
+  - **介紹**：每日要喝的水，當然要知道位置及定期更換濾心
+  - **網址**：`https://sites.google.com/st.tc.edu.tw/hsesaffairs/%E9%A3%B2%E6%B0%B4%E6%A9%9F%E5%88%86%E5%B8%83%E5%8F%8A%E6%BF%BE%E5%BF%83%E4%BF%9D%E9%A4%8A?authuser=0`
+- **slot 3**：空地（`Vacant Lot`），狀態 `vacant`
   - **預設介紹**：這塊地還沒有人住，等一位新鄰居搬來。
 - **固定設施（樹洞）**：不佔屋地，狀態 `soon`
   - **預設介紹**：這是一棵神祕的大樹，不過現在還看不出裡面有什麼。

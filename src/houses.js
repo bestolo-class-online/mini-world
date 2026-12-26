@@ -53,13 +53,14 @@ export const HOUSES = [
   },
   {
     lotId: 4,
-    slug: 'vacant-4',
-    name: '空地',
-    enName: 'Vacant Lot',
-    owner: '尚無住民',
-    status: 'vacant',
-    desc: '這塊地還沒有人住，等一位新鄰居搬來。',
-    url: '',
+    slug: 'water-filter-care',
+    name: '飲水機分布及濾心保養',
+    enName: 'Water Station & Filter Care',
+    owner: '小企鵝管家',
+    builder: 'filter',
+    status: 'open',
+    desc: '每日要喝的水，當然要知道位置及定期更換濾心',
+    url: 'https://sites.google.com/st.tc.edu.tw/hsesaffairs/%E9%A3%B2%E6%B0%B4%E6%A9%9F%E5%88%86%E5%B8%83%E5%8F%8A%E6%BF%BE%E5%BF%83%E4%BF%9D%E9%A4%8A?authuser=0',
   },
 ];
 

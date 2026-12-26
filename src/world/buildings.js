@@ -607,10 +607,167 @@ function buildLedgerHouse(def, lot, doors) {
   return { group: g, windowMeshes, update() {} };
 }
 
+function buildFilterHouse(def, lot, doors) {
+  const g = new THREE.Group();
+  const windowMeshes = [];
+  const roofBlue = PALETTE.seaDeep;
+  const trimBlue = PALETTE.seaMid;
+
+  // Stone base sunk 0.15 into ground
+  const base = new THREE.Mesh(rbox(3.2, 0.36, 2.6, 0.08), mat(PALETTE.stone));
+  base.position.set(0, 0.02, -0.05);
+  base.castShadow = true;
+  base.receiveShadow = true;
+  g.add(base);
+
+  // Cream white walls (front face at z = 1.05)
+  const wall = new THREE.Mesh(rbox(2.75, 1.88, 2.1, 0.08), mat(PALETTE.cream));
+  wall.position.set(0, 1.1, 0.0);
+  wall.castShadow = true;
+  wall.receiveShadow = true;
+  g.add(wall);
+
+  // Deep sea-blue pitched roof
+  for (const side of [-1, 1]) {
+    const panel = new THREE.Mesh(rbox(1.86, 0.16, 2.52, 0.04), mat(roofBlue));
+    panel.position.set(side * 0.8, 2.42, 0.0);
+    panel.rotation.z = -side * 0.56;
+    panel.castShadow = true;
+    panel.receiveShadow = true;
+    g.add(panel);
+  }
+  const gable = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.02, 4), mat(PALETTE.cream));
+  gable.rotation.y = Math.PI / 4;
+  gable.scale.set(1.34, 0.95, 1.04);
+  gable.position.set(0, 2.42, 0.0);
+  gable.castShadow = true;
+  g.add(gable);
+
+  const ridge = new THREE.Mesh(rbox(0.2, 0.16, 2.58, 0.04), mat(trimBlue));
+  ridge.position.set(0, 2.94, 0.0);
+  ridge.castShadow = true;
+  g.add(ridge);
+
+  // Cute water droplet finial on roof front
+  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mat(PALETTE.seaShallow));
+  drop.scale.set(0.85, 1.25, 0.85);
+  drop.position.set(0, 3.18, 0.85);
+  drop.castShadow = true;
+  g.add(drop);
+
+  // Front doorway (+z)
+  for (const sx of [-0.5, 0.5]) {
+    const jamb = new THREE.Mesh(rbox(0.16, 1.38, 0.24, 0.03), mat(trimBlue));
+    jamb.position.set(sx, 0.84, 1.16);
+    jamb.castShadow = true;
+    g.add(jamb);
+  }
+  const lintel = new THREE.Mesh(rbox(1.22, 0.18, 0.28, 0.04), mat(trimBlue));
+  lintel.position.set(0, 1.56, 1.18);
+  lintel.castShadow = true;
+  g.add(lintel);
+
+  const doorGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.84, 1.32),
+    new THREE.MeshBasicMaterial({ color: '#ffe3ad' })
+  );
+  doorGlow.position.set(0, 0.82, 1.14);
+  g.add(doorGlow);
+
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(-0.42, 0.16, 1.24);
+  const doorMesh = new THREE.Mesh(rbox(0.84, 1.32, 0.07, 0.02), mat(roofBlue));
+  doorMesh.position.set(0.42, 0.66, 0);
+  doorMesh.castShadow = true;
+  doorPivot.add(doorMesh);
+
+  const doorWin = new THREE.Mesh(
+    new THREE.CircleGeometry(0.14, 14),
+    mat(PALETTE.cream, { roughness: 0.4 })
+  );
+  doorWin.position.set(0.42, 0.94, 0.045);
+  doorPivot.add(doorWin);
+
+  const knob = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 10, 8),
+    mat('#f2c96d', { roughness: 0.35 })
+  );
+  knob.position.set(0.72, 0.64, 0.055);
+  doorPivot.add(knob);
+  g.add(doorPivot);
+  doors.register(def.lotId, doorPivot, -1.42);
+
+  // Front doorstep
+  const step = new THREE.Mesh(rbox(1.26, 0.16, 0.64, 0.04), mat(PALETTE.stone));
+  step.position.set(0, 0.06, 1.48);
+  step.receiveShadow = true;
+  g.add(step);
+
+  // Side windows
+  for (const side of [-1, 1]) {
+    const wg = new THREE.Group();
+    wg.position.set(side * 1.4, 1.18, 0.0);
+    wg.rotation.y = (side * Math.PI) / 2;
+
+    const frame = new THREE.Mesh(rbox(0.72, 0.62, 0.08, 0.02), mat(roofBlue));
+    wg.add(frame);
+
+    const glass = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.56, 0.46),
+      new THREE.MeshPhysicalMaterial({
+        color: '#f2dfb8',
+        emissive: '#ffd285',
+        emissiveIntensity: 0.06,
+        roughness: 0.35,
+      })
+    );
+    glass.position.z = 0.045;
+    wg.add(glass);
+    windowMeshes.push(glass);
+    g.add(wg);
+  }
+
+  // Filter cartridges on right front & water jug on left front (>= 0.8 from door path)
+  for (let i = 0; i < 2; i++) {
+    const cart = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.52, 12),
+      mat(PALETTE.cream)
+    );
+    cart.position.set(1.12 + i * 0.28, 0.42, 1.2);
+    cart.castShadow = true;
+    g.add(cart);
+
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.12, 0.08, 12),
+      mat(trimBlue)
+    );
+    cap.position.set(1.12 + i * 0.28, 0.7, 1.2);
+    g.add(cap);
+  }
+
+  const jugStand = new THREE.Mesh(rbox(0.46, 0.26, 0.46, 0.04), mat(PALETTE.wood));
+  jugStand.position.set(-1.18, 0.28, 1.2);
+  jugStand.castShadow = true;
+  g.add(jugStand);
+
+  const jug = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.17, 0.18, 0.46, 14),
+    mat(PALETTE.seaShallow, { roughness: 0.25 })
+  );
+  jug.position.set(-1.18, 0.64, 1.2);
+  jug.castShadow = true;
+  g.add(jug);
+
+  g.add(contactShadow(2.2, 0.25));
+
+  return { group: g, windowMeshes, update() {} };
+}
+
 export const BUILDERS = {
   teapot: buildTeapotHouse,
   workshop: buildWorkshopHouse,
   ledger: buildLedgerHouse,
+  filter: buildFilterHouse,
 };
 
 function buildVacantLot() {

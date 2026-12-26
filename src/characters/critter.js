@@ -55,6 +55,16 @@ export const SPECIES = {
     earType: 'owl',
     tailType: 'owl',
   },
+  penguin: {
+    fur: '#4f6f8f',
+    innerEar: '#4f6f8f',
+    muzzleColor: '#fdf4e6',
+    noseColor: '#f09a43',
+    muzzleSize: [0.15, 0.115, 0.1],
+    muzzlePos: [0, -0.05, 0.33],
+    earType: 'none',
+    tailType: 'round',
+  },
 };
 
 function sdCapsule(px, py, pz, ax, ay, az, bx, by, bz, r) {
@@ -296,6 +306,8 @@ export function createCritter(def) {
       tuft.rotation.z = -side * 0.55;
       tuft.castShadow = true;
       headGroup.add(tuft);
+    } else if (sp.earType === 'none') {
+      // Penguin has smooth rounded head without protruding ears
     } else {
       const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.28, 6, 10), furMat);
       ear.position.set(side * 0.14, 0.44, 0);
